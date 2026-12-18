@@ -1,0 +1,188 @@
+--- a/Sumi/ContentView.swift
++++ b/Sumi/ContentView.swift
+@@ -231,6 +231,7 @@
+     @Query(sort: \Account.name) private var accounts: [Account]
+     @Query private var importBatches: [ImportBatch]
+     @State private var showsEditor = false
++    @State private var showsFlowExplanation = false
+     @State private var expandedGroups: Set<AccountDisplayGroup> = []
+     @State private var expandedInstitutions: Set<String> = []
+     @State private var incomeByCurrency: [String: Int64] = [:]
+@@ -265,8 +266,25 @@
+                     WeekCalendarStrip(selectedDate: $selectedDate, weekOffset: $weekOffset)
+                         .onChange(of: selectedDate) { _, _ in loadDashboardSnapshot() }
+                     VStack(alignment: .leading, spacing: 8) {
+-                        Text("当天收支 · \(selectedDate.formatted(.dateTime.month().day()))")
+-                            .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
++                        HStack {
++                            Text("当天收支 · \(selectedDate.formatted(.dateTime.month().day()))")
++                                .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
++                            Spacer()
++                            Button { showsFlowExplanation = true } label: {
++                                Image(systemName: "info.circle")
++                                    .frame(minWidth: 44, minHeight: 44)
++                                    .contentShape(Rectangle())
++                            }
++                            .buttonStyle(.plain)
++                            .accessibilityLabel("当天收支口径")
++                            .popover(isPresented: $showsFlowExplanation) {
++                                Text(nonCNYFlowCurrencies.isEmpty
++                                    ? "只汇总所选日期；退款和报销单独保留语义。"
++                                    : "还有 \(nonCNYFlowCurrencies.joined(separator: "、")) 流水，请按原币查看；没有可靠汇率时不跨币种合计。")
++                                    .padding()
++                                    .presentationCompactAdaptation(.popover)
++                            }
++                        }
+                         if dynamicTypeSize.isAccessibilitySize {
+                             VStack(spacing: 12) {
+                                 MoneySummaryCard(title: "资金流入", amountMinor: incomeByCurrency["CNY", default: 0], currencyCode: "CNY", color: SumiPalette.mint)
+@@ -280,13 +298,6 @@
+                         }
+                     }
+                     .accessibilityElement(children: .contain)
+-
+-                    Label(nonCNYFlowCurrencies.isEmpty
+-                          ? "只汇总所选日期；退款和报销单独保留语义。"
+-                          : "所选日期还有 \(nonCNYFlowCurrencies.joined(separator: "、")) 流水，请按原币查看；没有可靠汇率时不会跨币种合计。",
+-                          systemImage: "info.circle")
+-                        .font(.caption)
+-                        .foregroundStyle(.secondary)
+ 
+                     NavigationLink {
+                         SettlementRootView()
+@@ -368,8 +379,6 @@
+                                 .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                             }
+                         }
+-                        Label("按账户原币展示，不跨币种直接相加", systemImage: "info.circle")
+-                            .font(.caption).foregroundStyle(.secondary).padding(.horizontal, 4)
+                     }
+ 
+                     Button { showsEditor = true } label: {
+@@ -386,7 +395,7 @@
+                 .padding()
+             }
+             .background(dashboardBackground.ignoresSafeArea())
+-            .navigationTitle("简单记")
++            .navigationTitle("Sumi")
+             .toolbar {
+                 ToolbarItem(placement: .topBarTrailing) {
+                     Button { showsEditor = true } label: { Label("记一笔", systemImage: "plus") }
+--- a/Sumi/SettingsView.swift
++++ b/Sumi/SettingsView.swift
+@@ -395,20 +395,15 @@
+                 }
+                 Picker("默认币种", selection: $currencyCode) { ForEach(CurrencyOption.supported) { Text("\($0.code) · \($0.name)").tag($0.code) } }
+             }
+-            Section("系统图标") {
+-                let icons = ["", "wallet.bifold.fill", "banknote.fill", "building.columns.fill", "creditcard.fill", "chart.line.uptrend.xyaxis", "wave.3.right.circle.fill", "yensign.circle.fill", "dollarsign.circle.fill", "bus.fill", "cart.fill"]
+-                LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 4), spacing: 12) {
+-                    ForEach(icons, id: \.self) { icon in
+-                        Button { iconSystemName = icon } label: {
+-                            Image(systemName: icon.isEmpty ? displayType.icon : icon).frame(width: 42, height: 42)
+-                                .background(iconSystemName == icon ? Color.accentColor.opacity(0.2) : Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
+-                        }.buttonStyle(.plain)
+-                    }
+-                }
+-                Text("使用 Apple 系统图标；留空时继续使用账户类型或已识别平台的默认徽标。")
+-                    .font(.footnote).foregroundStyle(.secondary)
+-            }
+-            Section { Label("余额会按账户原币展示，不会与其他币种直接相加。", systemImage: "info.circle") .font(.footnote).foregroundStyle(.secondary) }
++            Section("账户图标") {
++                AccountIconChooser(selection: $iconSystemName, fallback: displayType.icon)
++                DisclosureGroup {
++                    Text("自动图标会沿用账户类型或已识别平台的徽标。")
++                        .font(.footnote).foregroundStyle(.secondary)
++                } label: {
++                    Label("图标说明", systemImage: "info.circle")
++                }
++            }
+             Section("资产页") {
+                 Toggle("计入资产与负债汇总", isOn: $includeInAssets)
+                 Toggle("在资产页隐藏此账户", isOn: $isHiddenFromOverview)
+@@ -457,6 +452,85 @@
+     }
+ }
+ 
++private struct AccountIconChooser: View {
++    @Environment(\.dynamicTypeSize) private var textSize
++    @Binding var selection: String
++    let fallback: String
++    @State private var showAll = false
++
++    private struct Choice: Identifiable {
++        let id: String
++        let title: String
++    }
++
++    private let groups: [(String, [Choice])] = [
++        ("日常账户", [
++            .init(id: "wallet.bifold.fill", title: "钱包"),
++            .init(id: "banknote.fill", title: "现金"),
++            .init(id: "building.columns.fill", title: "银行"),
++            .init(id: "creditcard.fill", title: "信用卡"),
++            .init(id: "iphone", title: "电子支付"),
++            .init(id: "yensign.circle.fill", title: "人民币"),
++            .init(id: "dollarsign.circle.fill", title: "美元"),
++            .init(id: "tray.full.fill", title: "储备金")
++        ]),
++        ("出行与储值", [
++            .init(id: "tram.fill", title: "地铁"),
++            .init(id: "bus.fill", title: "公交"),
++            .init(id: "airplane", title: "旅行"),
++            .init(id: "wave.3.right.circle.fill", title: "感应卡"),
++            .init(id: "cart.fill", title: "购物"),
++            .init(id: "gift.fill", title: "礼品卡")
++        ]),
++        ("储蓄与共同账户", [
++            .init(id: "chart.line.uptrend.xyaxis", title: "投资"),
++            .init(id: "chart.pie.fill", title: "理财"),
++            .init(id: "lock.shield.fill", title: "应急金"),
++            .init(id: "target", title: "目标储蓄"),
++            .init(id: "person.2.fill", title: "共同账户"),
++            .init(id: "house.fill", title: "家庭")
++        ])
++    ]
++
++    private var currentTitle: String {
++        selection.isEmpty ? "自动图标" :
++            (groups.flatMap { $0.1 }.first { $0.id == selection }?.title ?? "原有图标")
++    }
++
++    var body: some View {
++        DisclosureGroup(isExpanded: $showAll) {
++            VStack(alignment: .leading, spacing: 12) {
++                Button { selection = "" } label: {
++                    Label("恢复自动图标", systemImage: "arrow.counterclockwise")
++                }
++                .disabled(selection.isEmpty)
++                ForEach(groups.indices, id: \.self) { index in
++                    Text(groups[index].0).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
++                    LazyVGrid(columns: .init(repeating: GridItem(.flexible()), count: textSize.isAccessibilitySize ? 2 : 3), spacing: 8) {
++                        ForEach(groups[index].1) { choice in
++                            Button { selection = choice.id } label: {
++                                VStack(spacing: 5) {
++                                    Image(systemName: choice.id)
++                                    Text(choice.title).font(.caption).multilineTextAlignment(.center)
++                                }
++                                .frame(maxWidth: .infinity, minHeight: 52)
++                                .padding(3)
++                                .background(selection == choice.id ? Color.accentColor.opacity(0.2) : Color.secondary.opacity(0.08),
++                                            in: RoundedRectangle(cornerRadius: 10))
++                            }
++                            .buttonStyle(.plain)
++                            .accessibilityLabel(choice.title)
++                            .accessibilityAddTraits(selection == choice.id ? .isSelected : [])
++                        }
++                    }
++                }
++            }.padding(.vertical, 6)
++        } label: {
++            Label(currentTitle, systemImage: selection.isEmpty ? fallback : selection)
++        }
++    }
++}
++
+ private enum AccountDisplayType: String, CaseIterable, Identifiable {
+     case cashSavings, credit, investment, storedValue
+     var id: String { rawValue }

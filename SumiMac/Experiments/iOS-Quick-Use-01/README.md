@@ -1,0 +1,5 @@
+# Sumi iPhone quick-use review 01
+Patch based on the current local iOS source; original checkout unchanged. Generic iOS compile with Xcode succeeded and git apply --check passed. No signed build, simulator or on-device UX verification; the installed simulator service did not match the selected Xcode.
+- Keep existing account icon IDs and automatic selection on storage. Add a collapsed chooser, 20 labeled SF Symbols, three groups, and a two-column accessibility size layout. No external brands/imports.
+- Move day-flow explanation to an accessible, 44-point info control. Remove a redundant persistent asset explanation and use the product name Sumi in the home title. No balance calculations changed.
+- Before integrating, QA with a mock ledger: narrow portrait / accessibility sizes; select and persist icon; reset and retain default behavior; tap info and see correct currency disclaimer; verify pre-existing icon remains selected. Never copy Resources or use the unsigned build as a user install.

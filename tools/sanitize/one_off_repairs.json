@@ -1,0 +1,58 @@
+{
+  "compile_flag": "SUMI_PRIVATE_REPAIRS",
+  "content_view_path": "Sumi/ContentView.swift",
+  "symbols": [
+    "AlipayReserveFundRepair",
+    "AppleOrderDetailRepair",
+    "DigitalRMBAccountRepair",
+    "JDAccountSetup",
+    "WeChatBankDestinationRepair"
+  ],
+  "content_view_call_sites": [
+    {
+      "line": 1410,
+      "symbol": "WeChatBankDestinationRepair",
+      "member": "batchName"
+    },
+    {
+      "line": 1413,
+      "symbol": "JDAccountSetup",
+      "member": "batchName"
+    },
+    {
+      "line": 1437,
+      "symbol": "AlipayReserveFundRepair",
+      "member": "batchName"
+    },
+    {
+      "line": 1440,
+      "symbol": "AppleOrderDetailRepair",
+      "member": "batchName"
+    },
+    {
+      "line": 1806,
+      "symbol": "WeChatBankDestinationRepair",
+      "member": "runIfNeeded"
+    },
+    {
+      "line": 1821,
+      "symbol": "JDAccountSetup",
+      "member": "runIfNeeded"
+    },
+    {
+      "line": 1905,
+      "symbol": "AlipayReserveFundRepair",
+      "member": "runIfNeeded"
+    },
+    {
+      "line": 1915,
+      "symbol": "AppleOrderDetailRepair",
+      "member": "runIfNeeded"
+    },
+    {
+      "line": 1999,
+      "symbol": "DigitalRMBAccountRepair",
+      "member": "runIfNeeded"
+    }
+  ]
+}

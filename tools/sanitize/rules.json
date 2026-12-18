@@ -1,0 +1,609 @@
+{
+  "manifest_parent_commit": "c54c0395b33075caee4a89dbd922f0952e3e51c2",
+  "files": [
+    {
+      "path": "Sumi/AlipayReserveFundRepair.swift",
+      "lines": 47,
+      "verdict": "excluded_private_production_evidence",
+      "private_blocks": [
+        [
+          5,
+          28
+        ]
+      ],
+      "reason": "Production-specific reconciliation preconditions, fixed historical transaction count and counterpart predicates",
+      "sha256": "6ce30ad40332f46eea12f505d8c4d9ab2741a916b7aadb8654ceacadb0101c7e",
+      "kind": "swift"
+    },
+    {
+      "path": "Sumi/AppleOrderDetailRepair.swift",
+      "lines": 137,
+      "verdict": "excluded_private_production_evidence",
+      "private_blocks": [
+        [
+          9,
+          16
+        ],
+        [
+          36,
+          60
+        ],
+        [
+          81,
+          109
+        ],
+        [
+          129,
+          134
+        ]
+      ],
+      "reason": "Real order identifiers, purchase narrative, dates, transaction amount checks and component amounts",
+      "sha256": "8d264b50fd70e80f6179c96da0354091b6c82a651089b8a0c162ebe4be2ea0dd",
+      "kind": "swift"
+    },
+    {
+      "path": "Sumi/ContentView.swift",
+      "lines": 2074,
+      "verdict": "excluded_private_production_evidence",
+      "private_blocks": [
+        [
+          1469,
+          1644
+        ],
+        [
+          1670,
+          1761
+        ],
+        [
+          1807,
+          1807
+        ],
+        [
+          1955,
+          1955
+        ],
+        [
+          2004,
+          2004
+        ]
+      ],
+      "reason": "Hardcoded production reconciliation descriptions include personal account suffixes, historical summaries and confirmation values",
+      "sha256": "d79a774dad971f215e7742d3cf019b9b4e2bdb1de26f39048f681fccd28fb3ba",
+      "kind": "swift"
+    },
+    {
+      "path": "Sumi/CreditAccountCorrections.swift",
+      "lines": 84,
+      "verdict": "excluded_private_production_evidence",
+      "private_blocks": [
+        [
+          29,
+          69
+        ],
+        [
+          79,
+          79
+        ]
+      ],
+      "reason": "Historical opening balance and dated personal credit-statement confirmation",
+      "sha256": "ba940e7e9376ea7d786f5e4f195c21f98cb88c651625d706b9ee33d21666e1fb",
+      "kind": "swift"
+    },
+    {
+      "path": "Sumi/CreditBillingView.swift",
+      "lines": 741,
+      "verdict": "excluded_private_production_evidence",
+      "private_blocks": [
+        [
+          4,
+          6
+        ],
+        [
+          21,
+          21
+        ],
+        [
+          98,
+          152
+        ],
+        [
+          187,
+          236
+        ],
+        [
+          382,
+          382
+        ],
+        [
+          644,
+          696
+        ]
+      ],
+      "reason": "Personal account-linked installment schedule, hardcoded purchase amounts and historical monthly credit records",
+      "sha256": "2e8bf0785cddaf25842a43084db2bfd76ea90a77897847c8db7d74c715c7ca32",
+      "kind": "swift"
+    },
+    {
+      "path": "Sumi/DigitalRMBAccountRepair.swift",
+      "lines": 49,
+      "verdict": "excluded_private_production_evidence",
+      "private_blocks": [
+        [
+          6,
+          11
+        ],
+        [
+          45,
+          46
+        ]
+      ],
+      "reason": "Personal wallet/account suffix identity and account-specific migration identifiers",
+      "sha256": "c18e9cf5018a3c95c81920dd32da4bf2885a228c8007dcce5543a0f95d1419a6",
+      "kind": "swift"
+    },
+    {
+      "path": "Sumi/DouyinMissingEconomicEventsImporter.swift",
+      "lines": 88,
+      "verdict": "excluded_private_production_evidence",
+      "private_blocks": [
+        [
+          15,
+          17
+        ],
+        [
+          31,
+          36
+        ],
+        [
+          63,
+          64
+        ],
+        [
+          83,
+          85
+        ]
+      ],
+      "reason": "Production archive identity, exact historical totals/counts and personal destination-account suffix",
+      "sha256": "3c4506255887b03888676ad56595416281bb5bc842c2c786cad5d94b2ddfe175",
+      "kind": "swift"
+    },
+    {
+      "path": "Sumi/DouyinMonthlyEconomicImporter.swift",
+      "lines": 165,
+      "verdict": "excluded_private_production_evidence",
+      "private_blocks": [
+        [
+          5,
+          7
+        ],
+        [
+          73,
+          82
+        ],
+        [
+          141,
+          149
+        ],
+        [
+          159,
+          162
+        ]
+      ],
+      "reason": "Personal reconciliation totals and explicitly embedded dated transaction records",
+      "sha256": "5c6f69741f90a4611dd73fd696cbf17bb35ed116df010ec882167b490be7d752",
+      "kind": "swift"
+    },
+    {
+      "path": "Sumi/DouyinSafeEvidenceImporter.swift",
+      "lines": 127,
+      "verdict": "excluded_private_production_evidence",
+      "private_blocks": [
+        [
+          30,
+          35
+        ],
+        [
+          47,
+          56
+        ],
+        [
+          108,
+          111
+        ]
+      ],
+      "reason": "Production evidence-archive identity and exact personal statement totals/counts",
+      "sha256": "e79ffd01d1fd359b31f63fe94793e44030476cdab3bd3dfe0f68e9732e91ec7e",
+      "kind": "swift"
+    },
+    {
+      "path": "Sumi/JDAccountSetup.swift",
+      "lines": 112,
+      "verdict": "excluded_private_production_evidence",
+      "private_blocks": [
+        [
+          6,
+          8
+        ],
+        [
+          47,
+          68
+        ],
+        [
+          108,
+          109
+        ]
+      ],
+      "reason": "Personal bank destination, transaction identity/timestamp and historical principal-return amount",
+      "sha256": "135afa44ee0dbb7f5498d01e3ee7ce3bf09d9a8203868faac6d41bf967481aa4",
+      "kind": "swift"
+    },
+    {
+      "path": "Sumi/JDExternalAccountRegressionRepair.swift",
+      "lines": 209,
+      "verdict": "excluded_private_production_evidence",
+      "private_blocks": [
+        [
+          48,
+          81
+        ],
+        [
+          100,
+          102
+        ],
+        [
+          138,
+          181
+        ]
+      ],
+      "reason": "Real transaction fingerprints, personal account labels and concrete funding-chain amounts",
+      "sha256": "6061a4bc7e6ab00527ce35758b62677aae7af5e4b06f5ff939995c76475b4a18",
+      "kind": "swift"
+    },
+    {
+      "path": "Sumi/Models.swift",
+      "lines": 394,
+      "verdict": "excluded_private_production_evidence",
+      "private_blocks": [
+        [
+          58,
+          77
+        ]
+      ],
+      "reason": "Fixed personal wallet grouping and explicit personal card-suffix label; surrounding schemas and accessors are generic",
+      "sha256": "38636f018dd732729984ae7bb561ff73f6ca5f0e3d5a424d2fbcc83ef21797ae",
+      "kind": "swift"
+    },
+    {
+      "path": "Sumi/OctopusIdentityRepair.swift",
+      "lines": 139,
+      "verdict": "excluded_private_production_evidence",
+      "private_blocks": [
+        [
+          4,
+          14
+        ],
+        [
+          24,
+          34
+        ],
+        [
+          39,
+          53
+        ],
+        [
+          90,
+          94
+        ]
+      ],
+      "reason": "Personal card identities and concrete dated historical funding/deposit reconciliation",
+      "sha256": "8f6bc66e1bec4fadfb7321453fe5820230843fa6a66f644ca8f092d838c5b100",
+      "kind": "swift"
+    },
+    {
+      "path": "Sumi/PreparedAlipayImporter.swift",
+      "lines": 127,
+      "verdict": "excluded_private_production_evidence",
+      "private_blocks": [
+        [
+          69,
+          81
+        ],
+        [
+          96,
+          96
+        ]
+      ],
+      "reason": "Personal legacy account list and explicit personal card suffix in account classification",
+      "sha256": "f520ff3fb0af0f96a4dc0376227460d04314c1dcdf7b255f04b21b5f7bcf6e17",
+      "kind": "swift"
+    },
+    {
+      "path": "Sumi/PreparedHSBCImporter.swift",
+      "lines": 466,
+      "verdict": "excluded_private_production_evidence",
+      "private_blocks": [
+        [
+          7,
+          27
+        ],
+        [
+          84,
+          102
+        ],
+        [
+          195,
+          224
+        ],
+        [
+          294,
+          306
+        ],
+        [
+          336,
+          336
+        ]
+      ],
+      "reason": "Personal account identity map, confirmed balance map, actual record references and exact historical totals",
+      "sha256": "c62f840f4a912379cd4c26020d2a2710097b1d5f11c01af0aa04bfdd3ed4ceb4",
+      "kind": "swift"
+    },
+    {
+      "path": "Sumi/PreparedICBCImporter.swift",
+      "lines": 208,
+      "verdict": "excluded_private_production_evidence",
+      "private_blocks": [
+        [
+          5,
+          5
+        ],
+        [
+          59,
+          60
+        ]
+      ],
+      "reason": "Production import identity and explicit personal card suffix mapping",
+      "sha256": "f2cb10a02622d7b42d44ff8f588c8af84f65dea8bfd6f8f8c798222758c91c7e",
+      "kind": "swift"
+    },
+    {
+      "path": "Sumi/PreparedJDImporter.swift",
+      "lines": 399,
+      "verdict": "excluded_private_production_evidence",
+      "private_blocks": [
+        [
+          7,
+          7
+        ],
+        [
+          43,
+          50
+        ]
+      ],
+      "reason": "Production archive fingerprint and exact source/held/disposition counts derived from private history; parser/schema otherwise generic",
+      "sha256": "f2dea262e3246f8f837d237f0ddc637f1e522cda8f5fe9babb32fd3fea4cc767",
+      "kind": "swift"
+    },
+    {
+      "path": "Sumi/PreparedOctopusImporter.swift",
+      "lines": 590,
+      "verdict": "excluded_private_production_evidence",
+      "private_blocks": [
+        [
+          13,
+          16
+        ],
+        [
+          50,
+          95
+        ],
+        [
+          200,
+          247
+        ],
+        [
+          254,
+          285
+        ],
+        [
+          378,
+          399
+        ],
+        [
+          420,
+          435
+        ],
+        [
+          450,
+          476
+        ]
+      ],
+      "reason": "Real funding fingerprints, account bindings, dates, amounts, personal balance anchors and historical totals",
+      "sha256": "798cf9c42692e094bc5190e0f4f8da530f2bd74e3b422f140edbcc02f86e3b99",
+      "kind": "swift"
+    },
+    {
+      "path": "Sumi/PreparedQQImporter.swift",
+      "lines": 259,
+      "verdict": "excluded_private_production_evidence",
+      "private_blocks": [
+        [
+          6,
+          6
+        ],
+        [
+          37,
+          43
+        ],
+        [
+          131,
+          132
+        ]
+      ],
+      "reason": "Private production archive fingerprint and exact historical record/disposition counts; parser/schema otherwise generic",
+      "sha256": "3db382b450c0dcebee62e29ed34c4b3edce66940753dea9f100bb4a9d8c2b959",
+      "kind": "swift"
+    },
+    {
+      "path": "Sumi/PreparedWeChatImporter.swift",
+      "lines": 226,
+      "verdict": "excluded_private_production_evidence",
+      "private_blocks": [
+        [
+          39,
+          40
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          139,
+          146
+        ]
+      ],
+      "reason": "Personal institutional tag and explicit personal wallet/card suffix migrations",
+      "sha256": "4eb49696c449dc2f81c82f677423ddb3804001c563383b36e9407808063957ee",
+      "kind": "swift"
+    },
+    {
+      "path": "Sumi/SeedData.swift",
+      "lines": 68,
+      "verdict": "excluded_private_production_evidence",
+      "private_blocks": [
+        [
+          11,
+          22
+        ]
+      ],
+      "reason": "Seed list embeds actual personal card/account suffixes; category template otherwise generic",
+      "sha256": "c4e76b2b088b0b52b5cfa63fe02ae1f881b590021d97530baeaddbd4a258a033",
+      "kind": "swift"
+    },
+    {
+      "path": "Sumi/VerifiedBalanceAnchors.swift",
+      "lines": 123,
+      "verdict": "excluded_private_production_evidence",
+      "private_blocks": [
+        [
+          5,
+          32
+        ]
+      ],
+      "reason": "Explicit user-confirmed personal balance map and personal account labels",
+      "sha256": "9c3ef36a29ccbc23c78210ee3cb3b0ddf3c29a8027e5b14cf5919e808523403d",
+      "kind": "swift"
+    },
+    {
+      "path": "Sumi/WeChatBankDestinationRepair.swift",
+      "lines": 197,
+      "verdict": "excluded_private_production_evidence",
+      "private_blocks": [
+        [
+          10,
+          13
+        ],
+        [
+          24,
+          24
+        ],
+        [
+          37,
+          38
+        ],
+        [
+          60,
+          64
+        ],
+        [
+          88,
+          88
+        ]
+      ],
+      "reason": "Personal destination-account bindings and exact observed historical gross totals/counts",
+      "sha256": "e6775534ab816acdb7ce04f5c99a3981a5a98635f842ff8f35c2a937588dbfac",
+      "kind": "swift"
+    },
+    {
+      "path": "SumiTests/PreparedJDImporterTests.swift",
+      "lines": 127,
+      "verdict": "excluded_private_production_evidence",
+      "private_blocks": [
+        [
+          14,
+          26
+        ],
+        [
+          76,
+          77
+        ],
+        [
+          89,
+          117
+        ]
+      ],
+      "reason": "Fixtures use personal bank labels and load the real production import archive, not purely synthetic fixtures",
+      "sha256": "396943e2fa4a09ea8de5328d3a16138de71f3efa910eb52798f3e393cf93dbf8",
+      "kind": "swift_test"
+    },
+    {
+      "path": "SumiTests/SumiTests.swift",
+      "lines": 344,
+      "verdict": "excluded_private_production_evidence",
+      "private_blocks": [
+        [
+          65,
+          85
+        ],
+        [
+          170,
+          208
+        ]
+      ],
+      "reason": "One fixture repeats a personal card identity; integration assertions use actual historical archives/counts; other unit/settlement fixtures are synthetic",
+      "sha256": "2f3bb6c6f51162facb292bed8a8bd5f691332aa988d4fe5c6413a58e66878a59",
+      "kind": "swift_test"
+    },
+    {
+      "path": "HANDOFF_2026-10-04.md",
+      "lines": 689,
+      "export_policy": "always_local",
+      "verdict": "excluded_private",
+      "private_blocks": [
+        [
+          25,
+          60
+        ],
+        [
+          133,
+          178
+        ],
+        [
+          214,
+          251
+        ],
+        [
+          290,
+          290
+        ],
+        [
+          396,
+          408
+        ],
+        [
+          472,
+          496
+        ],
+        [
+          533,
+          533
+        ],
+        [
+          565,
+          689
+        ]
+      ],
+      "reason": "Personal absolute filesystem paths and extended account/balance/history narrative; not a generic requirements document",
+      "kind": "markdown"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+# Sumi 通用导入模板 / Sumi import template (v1)
+# 每行一笔交易；以 # 开头的行会被忽略。One transaction per row; lines starting with # are ignored.
+# 日期 date: 2030-01-31 或/or 2030-01-31 18:30
+# 金额 amount: 正数，最多两位小数 / positive, up to 2 decimals
+# 币种 currency: CNY、HKD、USD…（留空为 CNY / empty means CNY）
+# 收支 direction: 支出/expense、收入/income、不计收支/transfer
+# 分类 category: 可留空；收入且分类为“退款”记为退款 / optional; income with category 退款 is a refund
+# 账户 account: 付款或收款账户名，导入时对应到 Sumi 里的账户；同名账户用了多种币种时按币种分开对应 / mapped to a Sumi account when importing, per currency if one name is used with several
+# 交易号 transaction_id: 可留空；有的话用来去重 / optional; used to skip duplicates
+日期,金额,币种,收支,分类,账户,对方,备注,交易号
