@@ -98,6 +98,30 @@ struct StatementImportTests {
     }
 
     @MainActor
+    @Test func bothSidesOfAMergedTransferAreRecognised() throws {
+        let (container, ledger, credit, wallet, _) = try Self.store()
+        let context = container.mainContext
+        let statement = try AlipayStatementParser.parse(Self.fixture(rows: Self.sampleRows))
+        let stale = StatementPreviewBuilder.build(statement, fileName: "synthetic.csv", existingFingerprints: [])
+        for (first, second) in [("other|1", "alipay|T0001"), (nil, "alipay|T0002")] as [(String?, String)] {
+            let transfer = SumiTransaction(kind: .transfer, occurredAt: .now, amountMinor: 1, currencyCode: "CNY",
+                                           ledgerID: ledger.id, accountID: wallet.id, destinationAccountID: credit.id,
+                                           sourceFingerprint: first)
+            transfer.destinationSourceFingerprint = second
+            context.insert(transfer)
+        }
+        try context.save()
+        let existing = try StatementImportService.existingFingerprints(in: context)
+        #expect(existing == ["other|1", "alipay|T0001", "alipay|T0002"])
+        let preview = StatementPreviewBuilder.build(statement, fileName: "synthetic.csv", existingFingerprints: existing)
+        #expect(Set(preview.duplicateRows.map(\.row.sourceTransactionID)) == ["T0001", "T0002"])
+        // A preview made before the merge cannot write them either.
+        let result = try StatementImportService.commit(stale, ledgerID: ledger.id, accountByMethod: ["花呗": credit.id, "": wallet.id],
+                                                       applyCategorySuggestions: false, context: context)
+        #expect(result.inserted == 1 && result.skippedDuplicates == 2)
+    }
+
+    @MainActor
     @Test func commitWritesOnlyNewRowsAndIsIdempotent() throws {
         let (container, ledger, credit, wallet, food) = try Self.store()
         let context = container.mainContext

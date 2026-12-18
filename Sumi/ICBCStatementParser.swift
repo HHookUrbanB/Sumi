@@ -112,7 +112,7 @@ enum ICBCStatementParser: PDFStatementParser {
         let isTimeDeposit = value("储种") == "定期"
         return makeRow(ordinal, holder, date: value("交易日期"), amount: String(amountText.dropFirst()), currency: value("币种"),
                        balance: value("余额"), isInflow: sign == "+", summary: value("摘要"),
-                       counterparty: value("对方户名"), place: "", account: value("账号"),
+                       counterparty: value("对方户名"), otherAccount: value("对方账号"), place: "", account: value("账号"),
                        method: "工商银行\(isTimeDeposit ? "定期存款" : "储蓄卡")(\(holder.cardTail))",
                        isTimeDeposit: isTimeDeposit, isCredit: false, original: nil)
     }
@@ -129,7 +129,8 @@ enum ICBCStatementParser: PDFStatementParser {
         let original = value("交易币种") == value("入账币种") ? nil : "\(value("交易币种")) \(value("交易金额"))"
         return makeRow(ordinal, holder, date: value("入账日期"), amount: value("入账金额"), currency: value("入账币种"),
                        balance: value("账户余额"), isInflow: isInflow, summary: value("摘要"),
-                       counterparty: value("对方户名"), place: value("交易场所"), account: value("交易卡号"),
+                       counterparty: value("对方户名"), otherAccount: value("对方账号"), place: value("交易场所"),
+                       account: value("交易卡号"),
                        method: "工商银行信用卡(\(holder.cardTail))", isTimeDeposit: false, isCredit: true, original: original,
                        totalAmount: value("交易金额"))
     }
@@ -140,7 +141,7 @@ enum ICBCStatementParser: PDFStatementParser {
 
     private static func makeRow(_ ordinal: Int, _ holder: Holder, date: String, amount: String, currency: String,
                                 balance: String, isInflow: Bool, summary rawSummary: String, counterparty rawCounterparty: String,
-                                place: String, account: String, method: String, isTimeDeposit: Bool, isCredit: Bool,
+                                otherAccount: String, place: String, account: String, method: String, isTimeDeposit: Bool, isCredit: Bool,
                                 original: String?, totalAmount: String? = nil) -> Result<Parsed, RowFailure> {
         guard let occurredAt = AlipayStatementParser.parseDate(date) else { return failure(ordinal, "无法识别日期“\(date)”") }
         guard let amountMinor = AlipayStatementParser.parseAmountMinor(amount) else {
@@ -187,9 +188,12 @@ enum ICBCStatementParser: PDFStatementParser {
         if direction == .neutral {
             // Which way the money went and who holds the other side decide
             // the route.
-            row.itemDescription = [isInflow ? "转入" : "转出", otherSide(of: category, summary: summary,
-                                                                    counterparty: rawCounterparty, place: place)]
-                .filter { !$0.isEmpty }.joined(separator: " ")
+            let side = otherSide(of: category, summary: summary, counterparty: rawCounterparty, place: place)
+            row.itemDescription = [isInflow ? "转入" : "转出", side].filter { !$0.isEmpty }.joined(separator: " ")
+            if needsOtherAccount(category: category, summary: summary, side: side), let tail = accountTail(otherAccount) {
+                // Not in the description: types drop its digits.
+                row.groupingCategory = "\(category)（对方尾号 \(tail)）"
+            }
         }
         // Credit card pages add up the amounts as charged, not as posted.
         let totalMinor = totalAmount.flatMap(AlipayStatementParser.parseAmountMinor) ?? amountMinor
@@ -253,6 +257,24 @@ enum ICBCStatementParser: PDFStatementParser {
             if let name = platform(of: counterparty) ?? platform(of: place) ?? platform(of: summary) { return name }
             return summary.contains("提现") ? "提现" : StatementTransferTypeKey.descriptionHead(summary)
         }
+    }
+
+    /// Wallets and other banks pay out under the holder's own name, so a
+    /// "银联入账" from one looks like any other. Only the account number on the
+    /// other side tells them apart, unless the text already names a platform.
+    static func needsOtherAccount(category: String, summary: String, side: String) -> Bool {
+        switch category {
+        case "本人转账": return platform(of: summary) == nil || side.contains("银联")
+        case "钱包提现": return side == "提现"
+        default: return false
+        }
+    }
+
+    /// The last four digits of an account number, which may be masked
+    /// ("1000****0001").
+    static func accountTail(_ account: String) -> String? {
+        let digits = account.filter { !$0.isWhitespace }.suffix(4)
+        return digits.count == 4 && digits.allSatisfy { ("0"..."9").contains($0) } ? String(digits) : nil
     }
 
     static let platforms: [(name: String, words: [String])] = [

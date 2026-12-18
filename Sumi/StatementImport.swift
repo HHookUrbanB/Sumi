@@ -604,10 +604,14 @@ enum StatementImportService {
         var likelyDuplicates = 0
     }
 
+    /// Every statement row already recorded. A transfer merged from both of
+    /// its sides keeps the second row's fingerprint on the destination.
     static func existingFingerprints(in context: ModelContext) throws -> Set<String> {
-        var descriptor = FetchDescriptor<SumiTransaction>(predicate: #Predicate { $0.sourceFingerprint != nil })
-        descriptor.propertiesToFetch = [\.sourceFingerprint]
-        return Set(try context.fetch(descriptor).compactMap(\.sourceFingerprint))
+        var descriptor = FetchDescriptor<SumiTransaction>(predicate: #Predicate {
+            $0.sourceFingerprint != nil || $0.destinationSourceFingerprint != nil
+        })
+        descriptor.propertiesToFetch = [\.sourceFingerprint, \.destinationSourceFingerprint]
+        return Set(try context.fetch(descriptor).flatMap { [$0.sourceFingerprint, $0.destinationSourceFingerprint].compactMap { $0 } })
     }
 
     /// Writes only the preview's `.new` rows, atomically, and records an
