@@ -11,8 +11,8 @@ struct ICBCStatementImportTests {
     static let creditHeader = ["入账日期", "交易卡号", "收支", "交易币种", "交易金额", "入账币种", "入账金额", "账户余额", "对方户名", "对方账号", "摘要", "交易场所"]
 
     static func debit(_ time: String, _ summary: String, _ amount: String, _ balance: String, _ counterparty: String = "（空）",
-                      currency: String = "人民币", kind: String = "活期") -> [String] {
-        ["2030-01-02\n\(time)", "0000000000000000001", kind, "00000", currency, "钞", summary, "0000", amount, balance, counterparty, "（空）", "快捷支付"]
+                      currency: String = "人民币", kind: String = "活期", otherAccount: String = "（空）") -> [String] {
+        ["2030-01-02\n\(time)", "0000000000000000001", kind, "00000", currency, "钞", summary, "0000", amount, balance, counterparty, otherAccount, "快捷支付"]
     }
 
     static func credit(_ time: String, _ side: String, _ summary: String, _ charged: (String, String), _ posted: (String, String),
@@ -91,6 +91,31 @@ struct ICBCStatementImportTests {
         // Two rows went through Alipay, whose own bill lists them as well.
         #expect(statement.notice?.contains("2 笔") == true)
         #expect(StatementPreviewBuilder.build(statement, fileName: "x", existingFingerprints: []).notice == statement.notice)
+    }
+
+    @Test func ownNamePaymentsAreToldApartByTheOtherAccount() throws {
+        let rows = [
+            Self.debit("08:00:00", "银联入账", "+1.00", "1.00", "张三", otherAccount: "1000****\n0001"),
+            Self.debit("09:00:00", "银联入账", "+2.00", "3.00", "张三", otherAccount: "2000****0002"),
+            Self.debit("10:00:00", "银联入账", "+3.00", "6.00", "张三", otherAccount: "1000****0001"),
+            Self.debit("11:00:00", "银联入账", "+4.00", "10.00", "张三"),
+            Self.debit("12:00:00", "支付宝转账", "+5.00", "15.00", "张三", otherAccount: "3000****0003"),
+            Self.debit("13:00:00", "消费", "-6.00", "9.00", "合成便利店", otherAccount: "4000****0004"),
+        ]
+        let statement = try StatementParserRegistry.parse(data: Self.debitPDF(rows, out: "6.00", in: "15.00"))
+        #expect(statement.errors.isEmpty)
+        let preview = StatementPreviewBuilder.build(statement, fileName: "x", existingFingerprints: [])
+        let card = "工商银行储蓄卡(1234)"
+        #expect(preview.transferRows.map(\.transferTypeKey) == [
+            "本人转账（对方尾号 0001）|\(card)|转入 银联入账", "本人转账（对方尾号 0002）|\(card)|转入 银联入账",
+            "本人转账（对方尾号 0001）|\(card)|转入 银联入账", "本人转账|\(card)|转入 银联入账",
+            "本人转账|\(card)|转入 支付宝转账",
+        ])
+        // Rows recorded before the number was read must still be recognised.
+        let blank = rows.map { row in row.enumerated().map { $0.offset == 11 ? "（空）" : $0.element } }
+        let before = try StatementParserRegistry.parse(data: Self.debitPDF(blank, out: "6.00", in: "15.00"))
+        #expect(before.rows.map(\.fingerprint) == statement.rows.map(\.fingerprint))
+        #expect(ICBCStatementParser.accountTail("合成账户") == nil && ICBCStatementParser.accountTail("123") == nil)
     }
 
     @Test func reportsWhatItCannotReadOrReconcile() throws {
